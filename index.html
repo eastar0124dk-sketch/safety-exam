@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>산업안전지도사 1차 문제풀이</title>
+<meta name="claude:search" content="산업안전지도사 1차 기출문제 1,050개를 휴대폰에서 한 문제씩 푸는 문제풀이 앱입니다. 보기를 누르면 바로 채점하고 해설을 보여 주며, 틀린 문제와 별표한 문제만 다시 풀 수 있습니다. OMR 답안지처럼 흰 바탕에 붉은 선과 둥근 표시를 쓴 화면입니다. 기출문제 퀴즈, 오답노트, 모의시험 앱이라고도 부릅니다.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c8374b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="지도사 기출">
+<style>
+/* VOICE: 조용한 공부 도구. 한 화면에 한 문제, 군더더기 없이.
+   IDEA: 시험장의 OMR 답안지. 보기는 칠하는 동그라미, 채점은 빨간 펜.
+   PICTURE: 첫 화면은 과목별 진도 막대, 풀이 화면은 문제 그 자체.
+   COLOUR and TYPE: 종이 흰색, 먹색 글씨, OMR 붉은 선, 맞으면 파랑. IBM Plex Sans KR.
+   LAYOUT: 폭 680px 한 줄, 아래에 고정된 '다음' 막대, 엄지로 누르기 쉽게. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16171a);--card:light-dark(#fff,#1f2024);--ink:light-dark(#1c1d21,#eceae5);--sub:light-dark(#6b6d73,#a3a5ab);--line:light-dark(#e7c9cd,#5a3a3f);--omr:light-dark(#c8374b,#f07384);--omrbg:light-dark(#fbeef0,#3a2328);--ok:light-dark(#1f5fd1,#7aa7ff);--okbg:light-dark(#e9f0fd,#1d2a44);--tip:light-dark(#fff7e0,#3a3220);--rule:light-dark(#ecebe6,#2c2d32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 120px}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.15;margin:8px 0 4px;text-wrap:balance}
+h2{font-size:17px;margin:26px 0 10px}
+.muted{color:var(--sub);font-size:14px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.bar{display:grid;grid-template-columns:5.5em 1fr auto;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.track{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;display:flex}
+.track i{display:block;height:100%}.track .g{background:var(--ok)}.track .r{background:var(--omr)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1.5px solid var(--line);border-radius:22px;padding:6px 14px;background:var(--card);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--omr);border-color:var(--omr);color:#fff}
+select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px;font-size:16px;width:100%}
+.modes{display:grid;gap:10px}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.mode b{display:block;font-size:17px}.mode span{color:var(--sub);font-size:14px}.mode em{font-style:normal;font-weight:700;color:var(--omr);font-size:20px;white-space:nowrap}
+.mode:disabled{opacity:.45;cursor:default}
+.top{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.top .where{flex:1;font-size:14px;color:var(--sub)}
+.prog{height:4px;background:var(--rule);border-radius:2px;margin-top:-1px}.prog i{display:block;height:100%;background:var(--omr);border-radius:2px;transition:width .3s}
+.star{font-size:24px;width:44px;color:var(--sub)}.star[aria-pressed=true]{color:#e0a400}
+.q{font-size:18px;font-weight:700;line-height:1.55;margin:18px 0 12px}
+.box{border:1.5px solid var(--rule);border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--card);font-size:15.5px}
+.box p{margin:4px 0}
+.scroll{overflow-x:auto;margin:0 0 12px}
+table{border-collapse:collapse;font-size:14px;width:100%;background:var(--card)}
+td,th{border:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--omrbg);font-weight:500}
+.pic{display:block;width:100%;height:auto;border-radius:8px;background:#fff;margin:6px 0 12px}
+.opts{display:grid;gap:8px;margin:6px 0}
+.opts.row{grid-template-columns:repeat(5,1fr)}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--rule);font-size:16px;line-height:1.5}
+.opts.row .opt{grid-template-columns:1fr;justify-items:center;padding:10px 0}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--omr);color:var(--omr);display:grid;place-items:center;font-size:15px;font-weight:700}
+.opt.pick .dot{background:var(--omr);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--omr);background:var(--omrbg)}
+.verdict{margin:16px 0 8px;font-size:20px;font-weight:700}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--omr)}
+.ex{border-top:2px solid var(--line);padding-top:10px}
+.ex p{margin:6px 0;font-size:15.5px}
+.lab{font-weight:700;margin-right:6px}.k{color:var(--ok)}.t{color:#2e7d4f}.c{color:#b9600b}
+.f{background:var(--tip);border-radius:8px;padding:6px 10px;font-weight:500}
+.cur{background:light-dark(#fff3e6,#3a2a1c);border-radius:8px;padding:6px 10px}
+.x{padding-left:2.2em;text-indent:-2.2em}.x.hit{font-weight:700}
+.o{color:var(--ok);font-weight:700}.n{color:var(--omr);font-weight:700}
+.vid a{color:var(--ok);font-size:14px;margin-right:14px;white-space:nowrap}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.foot div{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border-radius:12px;padding:10px;font-weight:700;font-size:17px;background:var(--omr);color:#fff}
+.btn.ghost{flex:0 0 auto;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500;padding:10px 16px}
+.score{font-size:clamp(48px,15vw,72px);font-weight:700;color:var(--omr);line-height:1;margin:18px 0 6px}
+.list a{display:block;padding:8px 0;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none;font-size:15px}
+.sync{font-size:13px;color:var(--sub);margin-top:2px}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg div{background:var(--card);border-radius:14px;padding:18px;max-width:380px}
+.err{color:var(--omr)}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"><h1>산업안전지도사 1차 문제풀이</h1><p class="muted" id="load">문제를 불러오는 중…</p></main>
+<div class="foot" id="foot" hidden><div id="footin"></div></div>
+<script>
+{
+const SN=['Ⅰ 산업안전보건법령','Ⅱ 산업안전일반','Ⅲ 기업진단ㆍ지도'],SS=['법령','안전일반','기업진단'],CIR='①②③④⑤',KEY='sjq1';
+const $=s=>document.querySelector(s),app=$('#app'),foot=$('#foot'),footin=$('#footin');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let Q=[],DAY={},byId={},st={},pref={s:-1,y:0,n:20},set=[],pos=0,got=[],db=null,uid=null,sync='wait';
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(pref,JSON.parse(localStorage.getItem(KEY+'p')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'p',JSON.stringify(pref))}catch(e){}};
+const order=(a,b)=>b.y-a.y||a.s-b.s||a.n-b.n;
+const pool=()=>Q.filter(q=>(pref.s<0||q.s===pref.s)&&(!pref.y||q.y===pref.y));
+const done1=q=>st[q.i]&&st[q.i].l!=null, isWrong=q=>st[q.i]&&st[q.i].l===0, isStar=q=>st[q.i]&&st[q.i].s;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const syncText=()=>({wait:'기록 연결 중…',on:'풀이 기록이 계정에 저장되어 휴대폰과 PC에서 이어집니다.',local:'인터넷 없이도 풀 수 있습니다. 풀이 기록은 이 휴대폰에만 저장됩니다.'}[sync]);
+
+function home(){
+  foot.hidden=true;location.hash='';
+  const rows=[0,1,2].map(s=>{const a=Q.filter(q=>q.s===s),d=a.filter(done1),ok=d.filter(q=>st[q.i].l===1).length,no=d.length-ok;
+    return `<div class="bar"><span>${SS[s]}</span><span class="track" role="img" aria-label="${SS[s]} ${a.length}문제 중 맞음 ${ok}, 틀림 ${no}"><i class="g" style="width:${ok/a.length*100}%"></i><i class="r" style="width:${no/a.length*100}%"></i></span><span class="muted">${d.length}/${a.length}</span></div>`}).join('');
+  const P=pool(),un=P.filter(q=>!done1(q)).length,wr=P.filter(isWrong).length,sr=P.filter(isStar).length,all=Object.values(st).filter(v=>v.l!=null).length,ok=Object.values(st).filter(v=>v.l===1).length;
+  const yrs=[...new Set(Q.map(q=>q.y))].sort((a,b)=>b-a);
+  app.innerHTML=`<h1>산업안전지도사 1차 문제풀이</h1>
+  <p class="muted">2013~2026년 기출 ${Q.length.toLocaleString()}문제 · 푼 문제 ${all.toLocaleString()} · 맞힌 비율 ${all?Math.round(ok/all*100):0}%</p>
+  <p class="sync" id="sync">${syncText()}</p>
+  ${rows}<div class="legend"><span><b style="background:var(--ok)"></b>마지막에 맞힘</span><span><b style="background:var(--omr)"></b>마지막에 틀림</span><span><b style="background:var(--rule)"></b>안 푼 문제</span></div>
+  <h2>범위</h2>
+  <div class="seg" id="segS">${[-1,0,1,2].map(s=>`<button data-s="${s}" aria-pressed="${pref.s===s}">${s<0?'전체':SS[s]}</button>`).join('')}</div>
+  <p style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0"><label class="muted">연도<select id="selY"><option value="0">전체 연도</option>${yrs.map(y=>`<option value="${y}"${pref.y===y?' selected':''}>${y}년 ${esc(DAY[y]||'')}</option>`).join('')}</select></label>
+  <label class="muted">한 번에<select id="selN">${[10,20,50,0].map(n=>`<option value="${n}"${pref.n===n?' selected':''}>${n?n+'문제':'범위 전부'}</option>`).join('')}</select></label></p>
+  <h2>풀기</h2>
+  <div class="modes">
+   <button class="mode" data-m="next"${P.length?'':' disabled'}><span><b>이어 풀기</b><span>안 푼 문제를 최근 연도부터 순서대로</span></span><em>${un.toLocaleString()}</em></button>
+   <button class="mode" data-m="wrong"${wr?'':' disabled'}><span><b>틀린 문제만</b><span>마지막에 틀린 문제. 맞히면 목록에서 빠집니다</span></span><em>${wr.toLocaleString()}</em></button>
+   <button class="mode" data-m="rand"${P.length?'':' disabled'}><span><b>무작위</b><span>범위 안에서 섞어서</span></span><em>${P.length.toLocaleString()}</em></button>
+   <button class="mode" data-m="star"${sr?'':' disabled'}><span><b>별표한 문제</b><span>풀면서 ☆을 누른 문제</span></span><em>${sr.toLocaleString()}</em></button>
+  </div>
+  <h2>문제 번호로 찾기</h2>
+  <p style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin:0"><select id="fy" aria-label="연도">${yrs.map(y=>`<option>${y}</option>`).join('')}</select><select id="fs" aria-label="과목">${[0,1,2].map(s=>`<option value="${s}">${SS[s]}</option>`).join('')}</select><select id="fn" aria-label="번호"></select><button class="btn" id="go" style="padding:0 16px">보기</button></p>
+  <p class="muted" style="margin-top:28px">정답은 한국산업인력공단 최종정답입니다. 법령 문제는 출제 당시 기준이며, 바뀐 내용은 해설의 ‘현행 기준’에 있습니다. <button id="reset" style="color:var(--omr);font-size:14px;min-height:0;padding:0;text-decoration:underline">기록 지우기</button></p>`;
+  const fn=()=>{const s=+$('#fs').value;$('#fn').innerHTML=Array.from({length:25},(_,i)=>`<option>${s*25+i+1}</option>`).join('')};fn();
+  $('#fs').onchange=fn;
+  $('#go').onclick=()=>{const q=byId[`${$('#fy').value}-${$('#fs').value}-${$('#fn').value}`];if(q){set=[q];pos=0;got=[];show()}};
+  $('#segS').onclick=e=>{const b=e.target.closest('button');if(b){pref.s=+b.dataset.s;keep();home()}};
+  $('#selY').onchange=e=>{pref.y=+e.target.value;keep();home()};
+  $('#selN').onchange=e=>{pref.n=+e.target.value;keep()};
+  app.querySelector('.modes').onclick=e=>{const b=e.target.closest('.mode');if(b&&!b.disabled)start(b.dataset.m)};
+  $('#reset').onclick=ask;
+  window.scrollTo(0,0);
+}
+function start(m){
+  let P=pool();
+  if(m==='next'){P.sort(order);const u=P.filter(q=>!done1(q));P=u.length?u:P}
+  else if(m==='wrong')P=shuffle(P.filter(isWrong));
+  else if(m==='star')P=P.filter(isStar).sort(order);
+  else P=shuffle(P);
+  set=pref.n?P.slice(0,pref.n):P;pos=0;got=[];if(set.length)show();
+}
+function exHTML(q){
+  const e=q.e,out=[];let i=0;
+  while(i<e.length){const[k,v]=e[i];
+    if(k==='T2'){const r=[];while(i<e.length&&e[i][0]==='T2'){r.push(e[i][1].split('|'));i++}out.push(tbl(r));continue}
+    if(k==='핵')out.push(`<p><span class="lab k">핵심</span><b>${esc(v)}</b></p>`);
+    else if(k==='팁')out.push(`<p><span class="lab t">암기</span>${esc(v)}</p>`);
+    else if(k==='개')out.push(`<p class="cur"><span class="lab c">현행 기준</span>${esc(v)}</p>`);
+    else if(k==='식')out.push(`<p class="f">${esc(v)}</p>`);
+    else{const m=v.match(/^(O|X\(정답\)|X|△)\s*(?:-\s*)?([\s\S]*)$/),z=m?m[1]:'',t=m?m[2]:v,h=/^\d$/.test(k)?CIR[k-1]:k,hit=/^\d$/.test(k)&&q.a.includes(+k)&&q.a.length<5;
+      out.push(`<p class="x${hit?' hit':''}">${esc(h)} ${z?`<span class="${z[0]==='O'?'o':'n'}">${z[0]==='O'?'○':z[0]==='△'?'△':'✕'}</span> `:''}${esc(t)}</p>`)}
+    i++}
+  return out.join('');
+}
+const tbl=r=>`<div class="scroll"><table>${r.map((row,j)=>`<tr>${row.map(c=>j?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
+function show(){
+  const q=set[pos],s=st[q.i];location.hash='';
+  const whole=!!q.w,opts=q.o.map((t,j)=>`<button class="opt" data-j="${j+1}"><span class="dot">${j+1}</span>${whole?'':`<span>${esc(t)}</span>`}</button>`).join('');
+  app.innerHTML=`<div class="top"><button class="btn ghost" id="back" aria-label="처음 화면으로">←</button><span class="where">${q.y}년 ${SS[q.s]} ${q.n}번 · ${pos+1}/${set.length}${s&&s.l!=null?` · 지난번 ${s.l?'맞음':'틀림'}`:''}</span><button class="star" id="star" aria-pressed="${!!(s&&s.s)}" aria-label="별표">${s&&s.s?'★':'☆'}</button></div>
+  <div class="prog"><i style="width:${(pos)/set.length*100}%"></i></div>
+  ${whole?`<img class="pic" src="${esc(q.w)}" alt="${q.y}년 ${q.n}번 문제 그림">`:`<p class="q">${q.n}. ${esc(q.q)}</p>`}
+  ${q.b?`<div class="box">${q.b.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}
+  ${q.t?tbl(q.t):''}${q.g?`<img class="pic" src="${esc(q.g)}" alt="문제 그림">`:''}
+  <div class="opts${whole?' row':''}" id="opts">${opts}</div><div id="res"></div>`;
+  $('#back').onclick=home;$('#star').onclick=star;
+  $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!$('#opts').dataset.done)answer(+b.dataset.j)};
+  foot.hidden=false;footin.innerHTML=`<button class="btn ghost" id="skip">건너뛰기</button><button class="btn" id="next" disabled style="opacity:.5">보기를 고르세요</button>`;
+  $('#skip').onclick=next;window.scrollTo(0,0);
+}
+function answer(j){
+  const q=set[pos],ok=q.a.length===5||q.a.includes(j),o=$('#opts');o.dataset.done=1;
+  o.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;if(q.a.includes(k))b.classList.add('ok');else if(k===j)b.classList.add('no');if(k===j)b.classList.add('pick')});
+  const s=st[q.i]||{c:0,w:0,s:false};s.l=ok?1:0;ok?s.c++:s.w++;s.t=Date.now();st[q.i]=s;keep();push(q.i);got.push([q,ok]);
+  const ans=q.a.length===5?'모두 정답':q.a.map(k=>CIR[k-1]).join(', ');
+  const v=(q.v||[]).map(([lab,part,vid,t])=>{const h=t>=3600?`${t/3600|0}:${String((t%3600)/60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`:`${t/60|0}:${String(t%60).padStart(2,'0')}`;return /^[\w-]+$/.test(vid)?`<a href="https://www.youtube.com/watch?v=${vid}&t=${t|0}s" target="_blank" rel="noopener">▶ ${esc(lab)} 강의 ${part|0}부 ${h}</a>`:''}).join('');
+  $('#res').innerHTML=`<p class="verdict ${ok?'ok':'no'}">${ok?'맞았습니다':'틀렸습니다'} <span class="muted" style="font-weight:500">정답 ${ans}${q.a.length>1&&q.a.length<5?' (복수 정답)':''}</span></p>${v?`<p class="vid">${v}</p>`:''}<div class="ex">${exHTML(q)}</div>`;
+  const n=$('#next');n.disabled=false;n.style.opacity='';n.textContent=pos+1<set.length?'다음 문제':'결과 보기';n.onclick=next;$('#skip').hidden=true;
+  $('.prog i').style.width=(pos+1)/set.length*100+'%';
+  $('#res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+function next(){pos+1<set.length?(pos++,show()):done()}
+function done(){
+  foot.hidden=false;const ok=got.filter(g=>g[1]).length,bad=got.filter(g=>!g[1]);
+  app.innerHTML=`<h1>이번 풀이 결과</h1><p class="score">${ok}<span style="font-size:.4em;color:var(--sub)"> / ${got.length}</span></p><p class="muted">${got.length?`맞힌 비율 ${Math.round(ok/got.length*100)}%. 합격 기준은 평균 60점 이상, 과목마다 40점 이상입니다.`:'푼 문제가 없습니다.'}</p>
+  ${bad.length?`<h2>틀린 문제 ${bad.length}개</h2><div class="list">${bad.map(([q],k)=>`<a href="#" data-k="${k}">${q.y}년 ${SS[q.s]} ${q.n}번 · ${esc((q.q||'그림 문제').slice(0,40))}…</a>`).join('')}</div>`:''}`;
+  app.querySelectorAll('.list a').forEach(a=>a.onclick=e=>{e.preventDefault();set=[bad[+a.dataset.k][0]];pos=0;got=[];show()});
+  footin.innerHTML=`<button class="btn ghost" id="h">처음으로</button>${bad.length?`<button class="btn" id="re">틀린 ${bad.length}문제 다시</button>`:`<button class="btn" id="re2">이어서 더 풀기</button>`}`;
+  $('#h').onclick=home;if($('#re'))$('#re').onclick=()=>{set=bad.map(g=>g[0]);pos=0;got=[];show()};if($('#re2'))$('#re2').onclick=()=>start('next');
+  window.scrollTo(0,0);
+}
+function star(){const q=set[pos],s=st[q.i]||{c:0,w:0,l:null};s.s=!s.s;s.t=Date.now();st[q.i]=s;keep();push(q.i);const b=$('#star');b.setAttribute('aria-pressed',s.s);b.textContent=s.s?'★':'☆'}
+function ask(){
+  const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div><p><b>풀이 기록을 모두 지울까요?</b></p><p class="muted">맞힘·틀림·별표 기록이 지워지고 되살릴 수 없습니다.</p><p style="display:flex;gap:10px"><button class="btn ghost" id="no">그만두기</button><button class="btn" id="yes">지우기</button></p></div>`;
+  document.body.append(d);d.querySelector('#no').onclick=()=>d.remove();
+  d.querySelector('#yes').onclick=async()=>{const ids=Object.keys(st);st={};keep();d.remove();home();if(db&&uid)for(const id of ids){try{await db.doc(`data/users/${uid}/${id}`).delete()}catch(e){}}};
+}
+const busy=new Set(),again=new Set();
+async function push(id){
+  if(!db||!uid)return;if(busy.has(id)){again.add(id);return}busy.add(id);
+  try{await db.doc(`data/users/${uid}/${id}`).set(Object.assign({i:id},st[id]))}catch(e){}
+  busy.delete(id);if(again.delete(id))push(id);
+}
+function setSync(x){sync=x;const e=$('#sync');if(e)e.textContent=syncText()}
+async function connect(){
+  if(!window.claude||!claude.use){setSync('local');return}
+  const tm=setTimeout(()=>{if(sync==='wait')setSync('local')},10000);
+  try{
+    const u=await claude.use('user');db=await claude.use('db');
+    if(!u||!db){db=null;clearTimeout(tm);setSync('local');return}
+    uid=await u.id();const snap=await db.collection(`data/users/${uid}`).get();clearTimeout(tm);
+    const seen=new Set();
+    for(const d of snap.docs){const r=d.data(),id=r.i||d.id;seen.add(id);if(!st[id]||(r.t||0)>(st[id].t||0)){const{i,...v}=r;st[id]=v}}
+    keep();for(const id of Object.keys(st))if(!seen.has(id))push(id);
+    setSync('on');if(foot.hidden)home();
+  }catch(e){clearTimeout(tm);db=null;setSync('local')}
+}
+document.addEventListener('keydown',e=>{if(foot.hidden||e.target.tagName==='SELECT')return;const o=$('#opts');
+  if(o&&!o.dataset.done&&/^[1-5]$/.test(e.key))answer(+e.key);else if((e.key==='Enter'||e.key==='ArrowRight')&&o&&o.dataset.done)next()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+(async()=>{
+  try{const r=await fetch('q.json');const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let n=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('#load')&&($('#load').textContent=`문제를 불러오는 중… ${(n/1e6).toFixed(1)}MB${len?' / '+(len/1e6).toFixed(1)+'MB':''}`)}
+    const D=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));Q=D.q;DAY=D.day;for(const q of Q)byId[q.i]=q;home();connect();
+  }catch(e){app.innerHTML=`<h1>산업안전지도사 1차 문제풀이</h1><p class="err">문제를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>`}
+})();
+}
+</script>
+</body>
+</html>
